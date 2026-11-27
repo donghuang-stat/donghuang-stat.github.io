@@ -86,6 +86,8 @@ My research interests are in statistics, probability and theoretical computer sc
 - Author order: Listed
 - Equal contribution: Xinyuan Fan; Dong Huang; Tianpai Luo
 
+- [Conference](https://openreview.net/forum?id=lybAtXLgRc#discussion)
+
 ### Prompt Perturbation for Reliable LLM Evaluation over Comparison Graphs
 
 - ID: 2606.17634
