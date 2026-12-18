@@ -60,7 +60,7 @@ Young Elite Scientists Sponsorship Program - Doctoral Student Special Program, b
 
 ### 2026
 
-Deng Jiaxian Scholarship, Tsinghua University (10 recipients university-wide each year)
+Deng Jiaxian Scholarship, Tsinghua University (10 graduate students each year)
 
 ### 2026
 
@@ -80,7 +80,7 @@ Outstanding Graduates of Tsinghua University
 
 ### 2020
 
-December Ninth Scholarship, Tsinghua University (typically awarded to 50 outstanding second-year undergraduates each year)
+12 · 9 Scholarship, Tsinghua University (50 outstanding second-year undergraduates in a typical year)
 
 ### 2020
 
