@@ -1,5 +1,9 @@
 # News
 
+## December 2026
+
+I received the Deng Jiaxian Scholarship, which Tsinghua University awards to 10 students each year.
+
 ## September 2026
 
 Our paper "Learning Global Temporal Dynamics in Sparse Networks via Cycle Counts" is accepted by the 40th Annual Conference on Neural Information Processing Systems (NeurIPS 2026).
