@@ -2,7 +2,7 @@
 
 ## December 2026
 
-I received the Deng Jiaxian Scholarship, which Tsinghua University awards to 10 students each year.
+I received the Deng Jiaxian Scholarship (10 recipients across Tsinghua University each year).
 
 ## September 2026
 
