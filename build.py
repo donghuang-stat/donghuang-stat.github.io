@@ -5,6 +5,7 @@ from hashlib import sha256
 from html import escape
 from pathlib import Path
 import sys
+from urllib.parse import unquote, urlsplit
 from content import ContentError, blocks, inline, load_site, paragraphs
 
 ROOT = Path(__file__).resolve().parent
@@ -17,9 +18,11 @@ def link(label, url, class_name='', new_tab=False):
     external = ' target="_blank" rel="noopener noreferrer"' if url.startswith('https://') or new_tab else ''
     return f'<a href="{e(url)}"{attrs}{external}>{e(label)}</a>'
 
-def stylesheet_href():
-    version = sha256((ROOT / 'assets/style.css').read_bytes()).hexdigest()[:12]
-    return f'assets/style.css?v={version}'
+def versioned_asset_href(href):
+    url = urlsplit(href)
+    version = sha256((ROOT / unquote(url.path)).read_bytes()).hexdigest()[:12]
+    query = f'{url.query}&v={version}' if url.query else f'v={version}'
+    return url._replace(query=query).geturl()
 
 def nav(current):
     items = [('home', 'Home', 'index.html'), ('research', 'Research', 'research.html'),
@@ -43,7 +46,7 @@ def document(title, current, content):
   <meta name="description" content="{e(PROFILE['description'])}">
   <title>{e(full_title)}</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="{stylesheet_href()}">
+  <link rel="stylesheet" href="{versioned_asset_href('assets/style.css')}">
   <script src="assets/site.js" defer></script>
 </head>
 <body>
@@ -182,7 +185,8 @@ def redirect_page(target, title):
 def main():
     global DATA, PROFILE
     DATA = load_site(ROOT)
-    PROFILE = DATA['profile']
+    PROFILE = DATA['profile'].copy()
+    PROFILE['cv'] = versioned_asset_href(PROFILE['cv'])
     # Render everything before writing so a malformed Markdown edit leaves the
     # last successful preview intact.
     rendered = {}
