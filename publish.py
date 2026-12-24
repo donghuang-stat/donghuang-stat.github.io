@@ -17,7 +17,6 @@ REPOSITORY = "donghuang-stat/donghuang-stat.github.io"
 SITE_HOST = "donghuang-stat.github.io"
 SITE_FILES = (
     "index.html", "research.html", "news.html",
-    "zh/index.html", "zh/research.html", "zh/news.html",
     "publications/index.html", "news/index.html", "cv/index.html",
     "home.md", "research.md", "news.md",
     ".nojekyll", "build.py", "content.py", "serve.py",

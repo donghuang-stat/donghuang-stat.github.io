@@ -2,8 +2,6 @@
 
 [官网](https://donghuang-stat.github.io/)的内容只维护根目录下的 **三个 Markdown 文件**。组织方式借鉴 AcademicPages 的「内容与固定模板分离」思路；当前使用自己的静态页面生成器，无需 Jekyll 或额外 Python 依赖。
 
-官网默认显示英文，也可以直接打开[中文版](https://donghuang-stat.github.io/zh/)。页面顶部的「中文 / English」按钮会打开当前页面的另一种语言版本，各语言的 CV 链接打开对应的 PDF。
-
 | 修改内容 | 打开文件 |
 | --- | --- |
 | 个人介绍、照片、CV、首页精选论文、近期新闻条数、Education、Awards | [home.md](home.md) |
@@ -29,31 +27,13 @@
 
 ```text
 cv: assets/CV_2610.pdf
-cv_updated: 2026/12
-cv_zh: assets/CV_zh.pdf
-cv_updated_zh: 2026/12
+cv_updated: 2026/10
 photo: assets/portrait.png
 selected_papers: 2602.08173, 2601.13966, 2510.25289, 2406.05428
 recent_news_count: 3
 ```
 
 `selected_papers` 填写 `research.md` 中论文的 ID，用逗号分隔，顺序就是首页的展示顺序。`recent_news_count` 控制首页显示 `news.md` 的前几条。姓名、学校身份和访问情况等正文在设置之后直接编辑。
-
-### 添加中文文案
-
-在一段英文正文之后加一行 `<!-- zh -->`，空一行再写中文，直到该条目结束。此写法适用于简介、教育经历、奖项、精选论文和近期新闻的板块说明、Research 简介和新闻条目。没有中文段落的条目会显示原文。
-
-```markdown
-## December 2026
-
-I received the Deng Jiaxian Scholarship.
-
-<!-- zh -->
-
-我获得了清华大学邓稼先奖学金。
-```
-
-教育经历的中文段落依次填写身份、学校和详细说明，每部分之间留一个空行。`home.md` 顶部可用 `tagline_zh`、`role_zh`、`description_zh`、`photo_alt_zh`、`photo_caption_zh` 定制中文首页文字。`research.md` 顶部的 `author_order_note_zh` 用于中文版作者顺序说明，单篇论文可用 `- Note zh: 中文备注` 和 `- Selected note zh: 中文精选备注`。论文题目、作者、发表信息和链接由两种语言共享，精选论文的选择和顺序也共用一份设置。
 
 ### 添加论文
 
@@ -141,7 +121,7 @@ python3 publish.py -m "Update homepage content"
 
 ## 照片、PDF 和模板
 
-CV 是独立 PDF，网页修改不会改变 PDF 内容。英文 LaTeX 源文件是 `cv/resume_en.tex`，对应 `assets/CV_2610.pdf`。中文 LaTeX 源文件是 `cv/resume_zh.tex`，对应 `assets/CV_zh.pdf`。替换 PDF 后，构建时会自动更新链接中的文件版本号。若更换 PDF 文件名，在 `home.md` 中更新 `cv` 或 `cv_zh`，首页显示的更新时间分别在 `cv_updated` 或 `cv_updated_zh` 中维护。照片可替换文件或修改 `photo`。正文中的本地链接相对于这三个根目录 Markdown 文件填写，例如 `[Poster](assets/new-poster.pdf)`。
+CV 是独立 PDF，网页修改不会改变 PDF 内容。当前英文 LaTeX 源文件是 `cv/resume_en.tex`，生成的 PDF 是 `assets/CV_2610.pdf`；换用新文件名时，更新 `home.md` 的 `cv`，并用 `cv_updated` 设置首页显示的更新月份。只有“CV ↗”是 PDF 链接，更新日期是普通文字。照片同理，替换文件或修改 `photo`。正文中的本地链接相对于这三个根目录 Markdown 文件填写，例如 `[Poster](assets/new-poster.pdf)`。
 
 `assets/`、`_pages/` 中的 PDF、常见图片、CSS、JavaScript、图标和字体资源会自动纳入发布。`_pages/` 保留正在使用的五份海报，以维持原链接；旧网址 `/publications/`、`/news/`、`/cv/` 保留跳转。
 
