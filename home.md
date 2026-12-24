@@ -80,7 +80,7 @@ Outstanding Graduates of Tsinghua University
 
 ### 2020
 
-12 · 9 Scholarship, Tsinghua University (50 outstanding second-year undergraduates each year)
+12 · 9 Scholarship, Tsinghua University (50 second-year undergraduates each year)
 
 ### 2020
 
