@@ -1,0 +1,204 @@
+% !TeX program = xelatex
+% 中文学术简历。论文题目、期刊和会议名称采用英文原文。
+\documentclass[a4paper,10pt]{extarticle}
+
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\setmainfont[
+  Ligatures={TeX,NoCommon},
+  BoldFont=lmroman10-bold.otf,
+  ItalicFont=lmroman10-italic.otf,
+  BoldItalicFont=lmroman10-bolditalic.otf
+]{lmroman10-regular.otf}
+\IfFileExists{/System/Library/Fonts/Supplemental/Songti.ttc}{%
+  \setCJKmainfont[
+    Path=/System/Library/Fonts/Supplemental/,
+    FontIndex=6,
+    BoldFont=Songti.ttc,
+    BoldFeatures={FontIndex=1}
+  ]{Songti.ttc}
+}{%
+  \setCJKmainfont[BoldFont=FandolSong-Bold.otf]{FandolSong-Regular.otf}
+}
+\usepackage[a4paper,margin=0.78in]{geometry}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[
+  unicode,
+  colorlinks=true,
+  linkcolor=black,
+  urlcolor=blue!60!black,
+  pdftitle={黄栋 - 个人简历},
+  pdfauthor={黄栋},
+  pdflang={zh-CN}
+]{hyperref}
+
+\pagestyle{empty}
+\linespread{1.06}
+\setlength{\parindent}{0pt}
+\setlist[itemize]{
+  leftmargin=1.25em,
+  itemsep=0.75em,
+  topsep=0.6em,
+  parsep=0pt,
+  partopsep=0pt
+}
+\titleformat{\section}{\large\bfseries}{}{0pt}{}[\titlerule]
+\titlespacing*{\section}{0pt}{1.2\baselineskip}{0.8\baselineskip}
+
+\newcommand{\me}{\textbf{Dong Huang}}
+\newcommand{\alphaorder}{($\alpha$--$\beta$)}
+\newcommand{\arxivlink}[1]{\href{https://arxiv.org/abs/#1}{[arXiv]}}
+\newcommand{\papertitle}[1]{\textquotedblleft#1\textquotedblright}
+\newcommand{\datecolumn}[1]{\hfill\mbox{#1}}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\textbf{黄栋}}\quad {\large Dong Huang}\\[4pt]
+  \href{mailto:hd23@mails.tsinghua.edu.cn}{hd23@mails.tsinghua.edu.cn}
+  \;|\; 清华大学
+  \;|\; \href{https://donghuang-stat.github.io/zh/}{个人主页}
+\end{center}
+
+\section*{教育经历}
+
+\textbf{清华大学}，统计与数据科学系
+\datecolumn{中国北京}\\
+统计学博士研究生 \quad 导师：\href{https://www.stat.tsinghua.edu.cn/info/1023/4126.htm}{杨朋昆}
+\datecolumn{2023年9月至今}
+
+\medskip
+\textbf{清华大学}，数学科学系
+\datecolumn{中国北京}\\
+数学专业理学学士
+\datecolumn{2019年9月--2023年6月}
+
+\section*{学术访问}
+
+\textbf{耶鲁大学}，统计与数据科学系
+\datecolumn{美国纽黑文}\\
+访问博士研究生 \quad 合作导师：\href{https://fifalsp.github.io/}{李双平}
+\datecolumn{2026年8月--2027年1月}
+
+\section*{发表论文}
+\begin{itemize}
+  \interlinepenalty=10000
+  \item Xinyuan Fan$^{*}$, \me$^{*}$, Tianpai Luo$^{*}$, Pengkun Yang, Weichi Wu.\\
+  \papertitle{Learning Global Temporal Dynamics in Sparse Networks via Cycle Counts.}\\
+  \textit{The 40th Annual Conference on Neural Information Processing Systems (NeurIPS)}，2026，待刊。
+
+  \item \me, Jianbo Sun, Pengkun Yang, \alphaorder.\\
+  \papertitle{Prompt Perturbation for Reliable LLM Evaluation over Comparison Graphs.}\\
+  \textit{Statistical Learning and Data Science}, Article 100022, 2026.
+  \href{https://doi.org/10.1016/j.slads.2026.100022}{[期刊]}
+  \arxivlink{2606.17634}\\
+  获第十届清北统计论坛优秀海报奖。
+
+  \item \me, Chenyang Tian, Pengkun Yang, \alphaorder.\\
+  \papertitle{Attributed Network Alignment: Statistical Limits and Efficient Algorithm.}\\
+  \textit{Proceedings of the 43rd International Conference on Machine Learning},
+  PMLR 306:47661--47702, 2026.
+  \mbox{\href{https://proceedings.mlr.press/v306/huang26az.html}{[会议]}}
+  \arxivlink{2604.04365}
+
+  \item \me, Pengkun Yang, \alphaorder.\\
+  \papertitle{Sample Complexity of Correlation Detection in the Gaussian Wigner Model.}\\
+  \textit{Proceedings of the 42nd International Conference on Machine Learning},
+  PMLR 267:26020--26040, 2025.
+  \mbox{\href{https://proceedings.mlr.press/v267/huang25aq.html}{[会议]}}
+  \arxivlink{2505.14138}
+
+  \item \me, Xianwen Song, Pengkun Yang, \alphaorder.\\
+  \papertitle{Information-Theoretic Thresholds for the Alignments of Partially Correlated Graphs.}\\
+  \textit{IEEE Transactions on Information Theory}, 71(12):9674--9697, 2025.
+  \href{https://doi.org/10.1109/TIT.2025.3619813}{[期刊]}\\
+  会议版见 \textit{Proceedings of the 37th Conference on Learning Theory},
+  PMLR 247:2494--2518, 2024.
+  \mbox{\href{https://proceedings.mlr.press/v247/huang24b.html}{[会议]}}
+  \arxivlink{2406.05428}
+
+  \item Yucong Lin, Silu Li, Jiaxing Xu, Jiawei Xu, \me, Wendi Zheng, Yuan Cao, Junwei Lu.\\
+  \papertitle{Graph Over-Parameterization: Why the Graph Helps the Training of Deep Graph Convolutional Network.}\\
+  \textit{Neurocomputing}, 534:77--85, 2023.
+  \href{https://doi.org/10.1016/j.neucom.2023.02.054}{[期刊]}
+\end{itemize}
+
+\section*{预印本}
+\begin{itemize}
+  \interlinepenalty=10000
+  \item \me, Ankang Jiao, Shuangping Li, Zhangsong Li, \alphaorder.\\
+  \papertitle{Graph Matching in Random Geometric Graphs II: Information-Theoretic Limits.}\\
+  arXiv:2612.38487, 2026. \arxivlink{2612.38487v1}
+
+  \item \me, Shuangping Li, \alphaorder.\\
+  \papertitle{The Lower Tail of Triangle Counts in Sparse Random Graphs.}\\
+  arXiv:2610.32879, 2026. \arxivlink{2610.32879}
+
+  \item \me, Ankang Jiao, Shuangping Li, Zhangsong Li, \alphaorder.\\
+  \papertitle{Graph Matching in Random Geometric Graphs I: Efficient Algorithms.}\\
+  arXiv:2610.16675, 2026. \arxivlink{2610.16675}
+
+  \item \me, Shuangping Li, \alphaorder.\\
+  \papertitle{Detecting Random Geometric Graphs with General Kernel.}\\
+  arXiv:2610.12765, 2026. \arxivlink{2610.12765}
+
+  \item Shuyang Gong, \me, Zhangsong Li, \alphaorder.\\
+  \papertitle{Fundamental Limits of Community Detection in Contextual Multi-Layer Stochastic Block Models.}\\
+  arXiv:2602.08173, 2026. \arxivlink{2602.08173}
+
+  \item \me, Pengkun Yang, \alphaorder.\\
+  \papertitle{Sample Complexity of Correlation Detection in Erd\H{o}s--R\'enyi Graphs.}\\
+  arXiv:2601.13966, 2026. \arxivlink{2601.13966}\\
+  获2026年 IMS Hannan 研究生差旅奖。
+
+  \item \me, Pengkun Yang, \alphaorder.\\
+  \papertitle{Testing Correlation in Graphs by Counting Bounded Degree Motifs.}\\
+  arXiv:2510.25289, 2025. \arxivlink{2510.25289}
+\end{itemize}
+
+\alphaorder{} 表示作者按字母顺序排列。$(*)$ 表示同等贡献。
+
+\vfill
+\section*{研究兴趣}
+统计学、概率论与理论计算机科学。
+
+\vfill
+\section*{主要奖项与荣誉}
+中国科协青年人才托举工程博士生专项计划 \datecolumn{2026--2027}\\
+清华大学邓稼先奖学金（每年授予10名研究生）\datecolumn{2026}\\
+第十届清北统计论坛优秀海报奖 \datecolumn{2026}\\
+IMS Hannan 研究生差旅奖 \datecolumn{2026}\\
+清华大学综合奖学金 \datecolumn{2020, 2022, 2024, 2025}\\
+清华大学优秀助教 \datecolumn{2024}\\
+清华大学优秀毕业生 \datecolumn{2023}\\
+清华大学 12~\textperiodcentered~9 奖学金（每年授予50名大二本科生）\datecolumn{2020}\\
+全国大学生数学竞赛一等奖 \datecolumn{2020}
+
+\vfill
+\section*{教学经历}
+数学分析与高等线性代数，学业导师，清华大学 \datecolumn{2025年秋季}\\
+初等概率论，助教，清华大学 \datecolumn{2023年秋季、2024年秋季}\\
+多元统计分析，助教，清华大学 \datecolumn{2024年春季、2025年春季}
+
+\vfill
+\section*{学术报告}
+The 4th Joint Conference on Statistics and Data Science in China，中国贵阳
+\datecolumn{2026年7月}\\
+Tsinghua Statistics Colloquium，中国北京 \datecolumn{2025年11月}\\
+Beijing-Tianjin-Hebei Youth Probability and Statistics Academic Seminar，中国北京
+\datecolumn{2025年6月}\\
+The 2nd Joint Conference on Statistics and Data Science in China，中国昆明
+\datecolumn{2024年7月}\\
+International Conference on Frontiers of Data Science，中国杭州
+\datecolumn{2024年7月}\\
+Tsinghua Statistics Colloquium，中国北京 \datecolumn{2023年11月}\\
+National Conference of Young Scholars in Probability and Statistics，中国徐州
+\datecolumn{2023年10月}
+
+\vfill
+\section*{工具与技能}
+\LaTeX、Python、R、Mathematica、MATLAB。
+
+\end{document}

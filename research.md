@@ -1,10 +1,15 @@
 ---
 author_order_note: α–β denotes alphabetical author order. (*) denotes equal contribution.
+author_order_note_zh: α–β 表示作者按姓氏字母顺序排列，(*) 表示同等贡献。
 ---
 
 # Research
 
 My research interests are in statistics, probability and theoretical computer science.
+
+<!-- zh -->
+
+我的研究兴趣包括统计学、概率论与理论计算机科学。
 
 ## Manuscripts
 
@@ -69,6 +74,7 @@ My research interests are in statistics, probability and theoretical computer sc
 - Short venue: Manuscript
 - Author order: Alphabetical
 - Note: Awarded 2026 IMS Hannan Graduate Student Travel Award.
+- Note zh: 获 2026 年 IMS Hannan Graduate Student Travel Award。
 
 - [arXiv](https://arxiv.org/abs/2601.13966)
 
@@ -107,6 +113,7 @@ My research interests are in statistics, probability and theoretical computer sc
 - Short venue: SLADS
 - Author order: Alphabetical
 - Note: Outstanding Poster Award at the 10th Tsinghua-Peking Statistics Forum.
+- Note zh: 获第十届清北统计论坛优秀海报奖。
 
 - [arXiv](https://arxiv.org/abs/2606.17634)
 - [Journal](https://www.sciencedirect.com/science/article/pii/S305139012600022X)

@@ -15,6 +15,11 @@ class ContentError(ValueError):
     """A content file needs an edit before the website can be built."""
 
 
+ZH_MARKER = r'^[ \t]*<!-- zh -->[ \t]*$'
+ZH_ROUTES = {'.': '/zh/', 'index.html': '/zh/', 'research.html': '/zh/research.html',
+             'news.html': '/zh/news.html'}
+
+
 def safe_url(value):
     if not value or any(c.isspace() or ord(c) < 32 for c in value):
         raise ContentError(f'Invalid link URL: {value!r}; encode spaces as %20.')
@@ -23,8 +28,8 @@ def safe_url(value):
     return value
 
 
-def site_url(value, source, root):
-    """Resolve normal Markdown-relative links into root-page-relative URLs."""
+def site_url(value, source, root, *, language='en'):
+    """Resolve Markdown-relative links into URLs for the selected language."""
     url = urlsplit(value)
     if url.scheme or url.netloc or not url.path:
         return value
@@ -33,12 +38,16 @@ def site_url(value, source, root):
     if not path.is_relative_to(root.resolve()):
         raise ContentError(f'{source}: link leaves the website folder: {value}')
     relative = path.relative_to(root.resolve()).as_posix()
+    if language == 'zh' and relative in ZH_ROUTES:
+        return urlunsplit(('', '', ZH_ROUTES[relative], url.query, url.fragment))
     if url.path.endswith('/') and relative != '.':
         relative += '/'
+    if language == 'zh':
+        relative = '/' + relative
     return urlunsplit(('', '', quote(relative, safe='/'), url.query, url.fragment))
 
 
-def site_text(text, source, root):
+def site_text(text, source, root, *, language='en'):
     result, i = [], 0
     while i < len(text):
         if text[i] == '\\' and i + 1 < len(text):
@@ -54,15 +63,16 @@ def site_text(text, source, root):
         found = _link_at(text, i) if text[i] == '[' or text.startswith('![', i) else None
         if found:
             image, label, url, i = found
-            result.append(('!' if image else '') + f'[{label}]({site_url(url, source, root)})')
+            resolved = site_url(url, source, root, language=language)
+            result.append(('!' if image else '') + f'[{label}]({resolved})')
         else:
             result.append(text[i])
             i += 1
     return ''.join(result)
 
 
-def public_link(item, source, root):
-    return dict(item, url=site_url(item['url'], source, root))
+def public_link(item, source, root, *, language='en'):
+    return dict(item, url=site_url(item['url'], source, root, language=language))
 
 
 def _closing(text, start, opening, closing):
@@ -148,6 +158,21 @@ def paragraphs(text):
     return [part.strip() for part in re.split(r'\n\s*\n', text.strip()) if part.strip()]
 
 
+def split_translation(text):
+    """Separate a block's original prose from its optional Chinese translation."""
+    parts = re.split(ZH_MARKER, text, maxsplit=1, flags=re.M)
+    original = parts[0].strip()
+    translation = parts[1].strip() if len(parts) == 2 else ''
+    if re.search(ZH_MARKER, translation, flags=re.M):
+        raise ContentError('Use only one <!-- zh --> separator per content block.')
+    return original, translation
+
+
+def translated_text(text, language):
+    original, translation = split_translation(text)
+    return translation if language == 'zh' and translation else original
+
+
 def join_markdown_lines(lines):
     """Fold ordinary line wrapping; preserve an explicit Markdown backslash break."""
     result = ''
@@ -205,6 +230,10 @@ class Document:
         if name not in self.metadata or (not self.metadata[name] and not allow_empty):
             raise ContentError(f'{self.path}: add "{name}: value" between the two --- lines at the top.')
         return self.metadata[name]
+
+    def localized_meta(self, name, language, allow_empty=False):
+        original = self.meta(name, allow_empty=allow_empty)
+        return (self.metadata.get(f'{name}_zh') or original) if language == 'zh' else original
 
     def only_meta(self, names):
         unexpected = set(self.metadata) - set(names)
@@ -277,7 +306,8 @@ def read_document(path):
         text = Path(path).read_text(encoding='utf-8-sig')
     except OSError as exc:
         raise ContentError(f'{path}: cannot read Markdown file ({exc}).') from exc
-    text = re.sub(r'<!--.*?-->', '', text, flags=re.S).strip()
+    comments = re.compile(f'({ZH_MARKER})|<!--.*?-->', flags=re.M | re.S)
+    text = comments.sub(lambda match: match[1] or '', text).strip()
     metadata, lines = frontmatter(text.splitlines(), path)
     while lines and not lines[0].strip():
         lines.pop(0)
@@ -307,12 +337,12 @@ def number(value, context, minimum=0):
     return int(value)
 
 
-def paper_record(section, group, doc, root):
+def paper_record(section, group, doc, root, *, language='en'):
     """Each ### paper is a compact, readable Markdown list in research.md."""
     context = f'{doc.path}, {section.heading}'
     fields, links, prose = {}, [], []
     allowed = {'ID', 'Authors', 'Year', 'Venue', 'Short venue', 'Author order',
-               'Equal contribution', 'Note', 'Selected note'}
+               'Equal contribution', 'Note', 'Selected note', 'Note zh', 'Selected note zh'}
     last_field = None
     for line in section.body.splitlines():
         if not line.strip():
@@ -324,7 +354,7 @@ def paper_record(section, group, doc, root):
             value = match[1]
             last_field = None
             if value.startswith('['):
-                links.append(public_link(single_link(value, context), doc.path, root))
+                links.append(public_link(single_link(value, context), doc.path, root, language=language))
                 continue
             if ':' not in value:
                 raise ContentError(f'{context}: use - Field: value or - [Link](URL); see the paper example in README.md.')
@@ -350,7 +380,7 @@ def paper_record(section, group, doc, root):
     authors, author_links = [], {}
     for author in (value.strip() for value in fields['Authors'].split(';')):
         if author.startswith('['):
-            item = public_link(single_link(author, context + ', Authors'), doc.path, root)
+            item = public_link(single_link(author, context + ', Authors'), doc.path, root, language=language)
             name = item['label'].strip()
             author_links[name] = item['url']
         else:
@@ -361,50 +391,76 @@ def paper_record(section, group, doc, root):
         raise ContentError(f'{context}: separate unique authors with semicolons; equal contributors must be in Authors.')
     if fields['Author order'] not in ('Alphabetical', 'Listed'):
         raise ContentError(f'{context}: Author order must be Alphabetical or Listed.')
-    note = '\n\n'.join(value for value in (fields.get('Note', ''), '\n'.join(prose).strip()) if value)
+    note_field = fields.get('Note', '')
+    selected_note = fields.get('Selected note', '')
+    if language == 'zh':
+        note_field = fields.get('Note zh') or note_field
+        selected_note = fields.get('Selected note zh') or selected_note
+    note = '\n\n'.join(value for value in (note_field, '\n'.join(prose).strip()) if value)
     return {
         'id': paper_id, 'title': section.heading, 'authors': authors,
         'year': number(fields['Year'], context + ', Year', minimum=1), 'group': group,
-        'venue': site_text(fields.get('Venue', ''), doc.path, root), 'short_venue': fields['Short venue'],
+        'venue': site_text(fields.get('Venue', ''), doc.path, root, language=language),
+        'short_venue': fields['Short venue'],
         'alphabetical': fields['Author order'] == 'Alphabetical', 'cofirst': cofirst,
-        'author_links': author_links, 'links': links, 'note': site_text(note, doc.path, root),
-        'selected_note': site_text(fields.get('Selected note', ''), doc.path, root),
+        'author_links': author_links, 'links': links, 'note': site_text(note, doc.path, root, language=language),
+        'selected_note': site_text(selected_note, doc.path, root, language=language),
     }
 
 
 MONTHS = 'January February March April May June July August September October November December'.split()
 HOME_OPTIONS = {'chinese_name', 'tagline', 'role', 'email', 'scholar', 'cv', 'cv_updated', 'photo',
-                'photo_alt', 'photo_caption', 'description', 'selected_papers', 'recent_news_count'}
+                'photo_alt', 'photo_caption', 'description', 'selected_papers', 'recent_news_count',
+                'tagline_zh', 'role_zh', 'description_zh', 'photo_alt_zh', 'photo_caption_zh', 'cv_zh',
+                'cv_updated_zh'}
 
 
-def load_site(root):
+def load_site(root, *, language='en'):
+    if language not in {'en', 'zh'}:
+        raise ValueError(f'Unsupported website language: {language}.')
     root = Path(root)
+
+    def prose(text, source):
+        return site_text(translated_text(text, language), source, root, language=language)
+
+    def section_link(home, heading, example):
+        original, translation = split_translation(home.field(heading))
+        parts = paragraphs(original)
+        if not parts:
+            raise ContentError(f'{home.path}: {heading} starts with {example}.')
+        item = public_link(single_link(parts[0], home.path), home.path, root, language=language)
+        note = translation if language == 'zh' and translation else '\n\n'.join(parts[1:])
+        return item, site_text(note, home.path, root, language=language)
+
     home = read_document(root / 'home.md')
     home.only({'Selected research', 'Recent news', 'Education', 'Selected awards'})
     home.only_meta(HOME_OPTIONS)
-    profile = {key: home.meta(key) for key in ('chinese_name', 'tagline', 'role', 'description')}
-    profile.update(name=home.title, bio=site_text(home.intro, home.path, root), caption=home.meta('photo_caption'),
-                   photo={'label': home.meta('photo_alt'), 'url': site_url(safe_url(home.meta('photo')), home.path, root)})
+    profile = {key: home.localized_meta(key, language) for key in ('chinese_name', 'tagline', 'role', 'description')}
+    profile.update(name=home.title, bio=prose(home.intro, home.path),
+                   caption=home.localized_meta('photo_caption', language),
+                   photo={'label': home.localized_meta('photo_alt', language),
+                          'url': site_url(safe_url(home.meta('photo')), home.path, root, language=language)})
     email = home.meta('email')
     if not re.fullmatch(r'[^\s@]+@[^\s@]+', email):
         raise ContentError(f'{home.path}: email should be the address alone, e.g. hd23@mails.tsinghua.edu.cn.')
     profile['email_url'] = 'mailto:' + email
-    profile['scholar'] = site_url(safe_url(home.meta('scholar')), home.path, root)
-    profile['cv'] = site_url(safe_url(home.meta('cv')), home.path, root)
-    profile['cv_updated'] = home.meta('cv_updated')
+    profile['scholar'] = site_url(safe_url(home.meta('scholar')), home.path, root, language=language)
+    cv_key = 'cv_zh' if language == 'zh' else 'cv'
+    profile['cv'] = site_url(safe_url(home.meta(cv_key)), home.path, root, language=language)
+    profile['cv_updated'] = home.localized_meta('cv_updated', language)
     if urlsplit(profile['cv']).scheme or not urlsplit(profile['cv']).path.lower().endswith('.pdf'):
-        raise ContentError(f'{home.path}: cv must point to a local PDF, e.g. assets/CV_2608.pdf.')
+        raise ContentError(f'{home.path}: {cv_key} must point to a local PDF in assets/.')
     profile['links'] = [{'label': label, 'url': profile[key]} for label, key in
                         [('Email', 'email_url'), ('Google Scholar', 'scholar')]]
 
     research = read_document(root / 'research.md')
     research.only({'Manuscripts', 'Publications'})
-    research.only_meta({'author_order_note'})
+    research.only_meta({'author_order_note', 'author_order_note_zh'})
     papers, research_intros = [], {}
     for heading, group in [('Manuscripts', 'manuscripts'), ('Publications', 'publications')]:
         intro, entries = split_sections(research.field(heading), 3, f'{research.path}, {heading}')
-        research_intros[group] = site_text(intro, research.path, root)
-        papers.extend(paper_record(entry, group, research, root) for entry in entries)
+        research_intros[group] = prose(intro, research.path)
+        papers.extend(paper_record(entry, group, research, root, language=language) for entry in entries)
     all_ids = [paper['id'] for paper in papers]
     slugs = [paper_id.replace('.', '-') for paper_id in all_ids]
     if len(set(slugs)) != len(slugs):
@@ -412,55 +468,62 @@ def load_site(root):
     selected_ids = [value.strip() for value in home.meta('selected_papers', allow_empty=True).split(',') if value.strip()]
     if len(set(selected_ids)) != len(selected_ids) or not set(selected_ids) <= set(all_ids):
         raise ContentError(f'{home.path}: selected_papers must contain unique IDs that exist in research.md.')
-    selected_parts = paragraphs(home.field('Selected research'))
-    if not selected_parts:
-        raise ContentError(f'{home.path}: Selected research starts with [All research →](research.html).')
-    selected_link = public_link(single_link(selected_parts[0], home.path), home.path, root)
-    recent_parts = paragraphs(home.field('Recent news'))
-    if not recent_parts:
-        raise ContentError(f'{home.path}: Recent news starts with [All news →](news.html).')
-    recent_link = public_link(single_link(recent_parts[0], home.path), home.path, root)
+    selected_link, selected_note = section_link(home, 'Selected research', '[All research →](research.html)')
+    recent_link, recent_intro = section_link(home, 'Recent news', '[All news →](news.html)')
 
     news_doc = read_document(root / 'news.md')
     news_doc.only_meta(set())
     news = []
     for section in news_doc.sections:
+        original, translation = split_translation(section.body)
         try:
             month, year = section.heading.split()
             month_number = MONTHS.index(month) + 1
-            if not re.fullmatch(r'\d{4}', year) or not section.body:
+            if not re.fullmatch(r'\d{4}', year) or not original:
                 raise ValueError()
         except ValueError as exc:
             raise ContentError(f'{news_doc.path}: use ## July 2026 followed by the news text.') from exc
-        news.append({'date': f'{year}-{month_number:02}', 'label': section.heading,
-                     'text': site_text(section.body, news_doc.path, root)})
+        label = f'{year} 年 {month_number} 月' if language == 'zh' else section.heading
+        body = translation if language == 'zh' and translation else original
+        news.append({'date': f'{year}-{month_number:02}', 'label': label,
+                     'text': site_text(body, news_doc.path, root, language=language)})
     news.sort(key=lambda item: item['date'], reverse=True)
 
     education_intro, education_entries = split_sections(home.field('Education'), 3, f'{home.path}, Education')
     education = []
     for section in education_entries:
         fields = section.heading.split(' | ', 1)
-        body = paragraphs(section.body)
+        original, translation = split_translation(section.body)
+        body = paragraphs(original)
         if len(fields) != 2 or not all(fields) or not body:
             raise ContentError(f'{home.path}: use ### Dates | Degree or role, then institution and details as separate paragraphs.')
-        education.append({'dates': fields[0], 'title': fields[1],
-                          'institution': site_text(body[0], home.path, root),
-                          'detail': site_text('\n\n'.join(body[1:]), home.path, root)})
+        dates, title = fields
+        if language == 'zh':
+            dates = re.sub(r'\bpresent\b', '至今', dates, flags=re.I)
+            if translation:
+                translated_parts = paragraphs(translation)
+                if len(translated_parts) < 2:
+                    raise ContentError(f'{home.path}: under {section.heading}, write the Chinese role '
+                                       'and institution as separate paragraphs after <!-- zh -->.')
+                title, body = translated_parts[0], translated_parts[1:]
+        education.append({'dates': dates, 'title': title,
+                          'institution': site_text(body[0], home.path, root, language=language),
+                          'detail': site_text('\n\n'.join(body[1:]), home.path, root, language=language)})
     awards_intro, awards_entries = split_sections(home.field('Selected awards'), 3, f'{home.path}, Selected awards')
-    awards = [{'date': entry.heading, 'text': site_text(entry.body, home.path, root)} for entry in awards_entries]
+    awards = [{'date': entry.heading, 'text': prose(entry.body, home.path)} for entry in awards_entries]
     if any(not item['text'] for item in awards):
         raise ContentError(f'{home.path}: each ### award date needs an award description.')
     return {
         'profile': profile, 'papers': papers, 'selected_ids': selected_ids,
-        'research_title': research.title, 'research_intro': site_text(research.intro, research.path, root),
-        'research_note': site_text(research.meta('author_order_note', allow_empty=True), research.path, root),
+        'research_title': research.title, 'research_intro': prose(research.intro, research.path),
+        'research_note': site_text(research.localized_meta('author_order_note', language, allow_empty=True),
+                                   research.path, root, language=language),
         'research_intros': research_intros,
         'selected_title': 'Selected research', 'recent_title': 'Recent news',
-        'selected_note': site_text('\n\n'.join(selected_parts[1:]), home.path, root),
-        'recent_intro': site_text('\n\n'.join(recent_parts[1:]), home.path, root),
+        'selected_note': selected_note, 'recent_intro': recent_intro,
         'selected_link': selected_link, 'recent_link': recent_link,
         'recent_count': number(home.meta('recent_news_count'), f'{home.path}, recent_news_count'),
-        'news': news, 'news_title': news_doc.title, 'news_intro': site_text(news_doc.intro, news_doc.path, root),
-        'education': education, 'education_title': 'Education', 'education_intro': site_text(education_intro, home.path, root),
-        'awards': awards, 'awards_title': 'Selected awards', 'awards_intro': site_text(awards_intro, home.path, root),
+        'news': news, 'news_title': news_doc.title, 'news_intro': prose(news_doc.intro, news_doc.path),
+        'education': education, 'education_title': 'Education', 'education_intro': prose(education_intro, home.path),
+        'awards': awards, 'awards_title': 'Selected awards', 'awards_intro': prose(awards_intro, home.path),
     }
