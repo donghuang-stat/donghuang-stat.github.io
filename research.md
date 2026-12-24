@@ -8,6 +8,16 @@ My research interests are in statistics, probability and theoretical computer sc
 
 ## Manuscripts
 
+### Graph Matching in Random Geometric Graphs II: Information-Theoretic Limits
+
+- ID: 2612.38487
+- Authors: Dong Huang; Ankang Jiao; [Shuangping Li](https://fifalsp.github.io/); [Zhangsong Li](https://zhangsong-li.github.io/)
+- Year: 2026
+- Short venue: Manuscript
+- Author order: Alphabetical
+
+- [arXiv](https://arxiv.org/abs/2612.38487v1)
+
 ### The Lower Tail of Triangle Counts in Sparse Random Graphs
 
 - ID: 2610.32879

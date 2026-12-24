@@ -5,12 +5,12 @@ role: Fourth-year Ph.D. student in Statistics · Tsinghua University
 email: hd23@mails.tsinghua.edu.cn
 scholar: https://scholar.google.com/citations?user=YX7RZ70AAAAJ
 cv: assets/CV_2610.pdf
-cv_updated: 2026/10
+cv_updated: 2026/12
 photo: assets/portrait.png
 photo_alt: Dong Huang standing in front of a waterfall
 photo_caption: DONG HUANG / 黄栋
 description: Dong Huang, fourth-year Ph.D. student in Statistics at Tsinghua University. Research in statistics, probability and theoretical computer science.
-selected_papers: 2610.32879, 2610.16675, 2610.12765, 2602.08173, 2601.13966, 2406.05428
+selected_papers: 2612.38487, 2610.32879, 2610.16675, 2610.12765, 2602.08173, 2601.13966, 2406.05428
 recent_news_count: 3
 ---
 
